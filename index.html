@@ -1,0 +1,97 @@
+import { useState } from 'react';
+
+export default function ColorPaletteGenerator() {
+  const generateColors = () => {
+    const hue = Math.floor(Math.random() * 360);
+    
+    const sat1 = 30 + Math.floor(Math.random() * 50);
+    const light1 = 20 + Math.floor(Math.random() * 30);
+    const sat2 = 10 + Math.floor(Math.random() * 40);
+    const light2 = 70 + Math.floor(Math.random() * 25);
+    const color1 = hslToHex(hue, sat1, light1);
+    const color2 = hslToHex(hue, sat2, light2);
+    
+    return { color1, color2 };
+  };
+
+  const hslToHex = (h, s, l) => {
+    l /= 100;
+    const a = s * Math.min(l, 1 - l) / 100;
+    const f = n => {
+      const k = (n + h / 30) % 12;
+      const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+      return Math.round(255 * color).toString(16).padStart(2, '0');
+    };
+    return `#${f(0)}${f(8)}${f(4)}`;
+  };
+
+  const [history, setHistory] = useState([generateColors()]);
+  const [index, setIndex] = useState(0);
+
+  const handleChange = () => {
+    const newColors = generateColors();
+    const newHistory = history.slice(0, index + 1);
+    newHistory.push(newColors);
+    setHistory(newHistory);
+    setIndex(newHistory.length - 1);
+  };
+
+  const handleBack = () => {
+    if (index > 0) setIndex(index - 1);
+  };
+
+  const copyToClipboard = (text) => {
+    navigator.clipboard.writeText(text);
+  };
+
+  const colors = history[index];
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-8" style={{ backgroundColor: '#fafafa' }}>
+      <div className="w-full max-w-md">
+        <div className="space-y-3 mb-8">
+          <div 
+            className="h-32 rounded-lg flex items-center justify-center cursor-pointer transition-opacity hover:opacity-90"
+            style={{ backgroundColor: colors.color1 }}
+            onClick={() => copyToClipboard(colors.color1)}
+          >
+            <span className="font-mono text-sm tracking-wider px-4 py-2 rounded" style={{ backgroundColor: '#fafafa', color: '#594e67' }}>
+              {colors.color1}
+            </span>
+          </div>
+          <div 
+            className="h-32 rounded-lg flex items-center justify-center cursor-pointer transition-opacity hover:opacity-90"
+            style={{ backgroundColor: colors.color2 }}
+            onClick={() => copyToClipboard(colors.color2)}
+          >
+            <span className="font-mono text-sm tracking-wider px-4 py-2 rounded" style={{ backgroundColor: '#fafafa', color: '#594e67' }}>
+              {colors.color2}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex gap-3 mb-6">
+          <button
+            onClick={handleBack}
+            className="flex-1 py-4 rounded-lg font-medium transition-all hover:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed"
+            style={{ backgroundColor: '#d5b9ca', color: '#594e67' }}
+            disabled={index === 0}
+          >
+            Back
+          </button>
+          <button
+            onClick={handleChange}
+            className="flex-1 py-4 rounded-lg font-medium transition-all hover:opacity-80"
+            style={{ backgroundColor: '#594e67', color: '#fafafa' }}
+          >
+            Change
+          </button>
+        </div>
+
+        <p className="text-center text-xs" style={{ color: '#d5b9ca' }}>
+          Click color to copy
+        </p>
+      </div>
+    </div>
+  );
+}
